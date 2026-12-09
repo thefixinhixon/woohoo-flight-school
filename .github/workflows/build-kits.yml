@@ -33,9 +33,13 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: windows-kit
-      - name: Unpack
+      # unpacked west of UTC: zip times have no time zone, and a kit whose files come out dated in the future makes ninja
+      # regenerate build.ninja until it gives up (issue #1); the runner's own UTC clock never showed that
+      - name: Unpack (time zone UTC-12)
         shell: pwsh
-        run: Expand-Archive WoohooFlightSchool-Windows-kit.zip -DestinationPath kit
+        run: |
+          tzutil /s "Dateline Standard Time"
+          Expand-Archive WoohooFlightSchool-Windows-kit.zip -DestinationPath kit
       - name: The kit's tools work on their own (no MSYS2)
         shell: pwsh
         run: |

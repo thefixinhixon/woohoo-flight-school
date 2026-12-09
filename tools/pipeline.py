@@ -163,6 +163,31 @@ def _git_rev():
     except OSError: return None
 
 
+def _fix_future_times(log):
+    """Files dated in the future make ninja regenerate build.ninja over and over until it gives up ("manifest 'build.ninja'
+    still dirty after 100 tries", issue #1). Zip archives store times without a time zone: a kit zipped on a UTC machine and
+    unpacked west of UTC has its files hours ahead. Dates them now: the sources and CMake's own modules (inputs of build.ninja)."""
+    roots = [os.path.join(REPO, 'recomp')]
+    cm = shutil.which('cmake')
+    if cm:
+        prefix = os.path.dirname(os.path.dirname(os.path.realpath(cm)))
+        for d in ('share', 'lib'):
+            try: roots += [os.path.join(prefix, d, n) for n in os.listdir(os.path.join(prefix, d)) if n.startswith('cmake')]
+            except OSError: pass
+    now = time.time(); fixed = failed = 0
+    for r in roots:
+        for root, _, fs in os.walk(r):
+            for fn in fs:
+                p = os.path.join(root, fn)
+                try: future = os.stat(p).st_mtime > now + 2
+                except OSError: continue
+                if future:
+                    try: os.utime(p, (now, now)); fixed += 1
+                    except OSError: failed += 1
+    if fixed: log(f'  {fixed} files were dated in the future (unpacked from an archive made in another time zone?): dated now')
+    if failed: log(f'  warning: {failed} files dated in the future could not be re-dated; if ninja reports "still dirty", check the system clock')
+
+
 def build(rom, home=None, jobs=None, compiler=None, debug=False, force=False, log=print):
     home = home or default_home(); t0 = time.time()
     game = os.path.join(home, 'game'); ex = os.path.join(game, 'extracted'); bd = os.path.join(game, 'build')
@@ -195,6 +220,7 @@ def build(rom, home=None, jobs=None, compiler=None, debug=False, force=False, lo
     elif os.name == 'nt' and not os.path.exists(os.path.join(bd, 'CMakeCache.txt')):
         raise PipelineError('Ninja not found: on Windows CMake would pick Visual Studio, which cannot build the generated code')
     if compiler: cfg.append(f'-DCMAKE_C_COMPILER={compiler}')
+    _fix_future_times(log)
     _run(cfg, log)
     _run(['cmake', '--build', bd, '-j', str(jobs or os.cpu_count() or 4), '--target', 'pwr'], log)
     log('[5/5] install')

@@ -15,7 +15,7 @@ It contains no game code or data. Layout of the zip:
 Packages come from repo.msys2.org (the newest versions at kit build time, checked against the repository's SHA-256 sums),
 with all their dependencies resolved from the repository database.
 """
-import argparse, hashlib, io, os, re, shutil, subprocess, sys, tarfile, urllib.request, zipfile
+import argparse, hashlib, io, os, re, shutil, subprocess, sys, tarfile, time, urllib.request, zipfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MIRROR = 'https://repo.msys2.org/mingw/mingw64/'
@@ -155,6 +155,11 @@ def main():
 
     z = os.path.join(a.out, a.name + '.zip')
     print('zip:', z, flush=True)
+    # Zip times are wall-clock times without a time zone, and unzipping reads them as local time. Written as this machine's
+    # local time (UTC on the GitHub runner), the source files came out hours in the FUTURE west of UTC, and ninja then
+    # regenerated build.ninja forever ("manifest 'build.ninja' still dirty after 100 tries", issue #1). So every entry is
+    # stored as UTC and no later than a day before now: in the past in every time zone (UTC-12 .. UTC+14).
+    latest = time.time() - 86400
     with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
         for root, dirs, fs in os.walk(kit):
             dirs.sort()
@@ -163,7 +168,10 @@ def main():
                 if os.path.islink(p):   # MSYS2 packages hardly use links; store the target's content
                     p = os.path.realpath(p)
                     if not os.path.isfile(p): continue
-                zf.write(p, os.path.relpath(os.path.join(root, fn), a.out))
+                zi = zipfile.ZipInfo.from_file(p, os.path.relpath(os.path.join(root, fn), a.out))
+                zi.date_time = time.gmtime(max(min(os.stat(p).st_mtime, latest), 315619200))[:6]   # zip dates start in 1980
+                zi.compress_type = zipfile.ZIP_DEFLATED
+                with open(p, 'rb') as src, zf.open(zi, 'w') as dst: shutil.copyfileobj(src, dst, 1 << 20)
     mb = lambda p: sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(p) for f in fs) / 1e6
     print(f'  kit {mb(kit):.0f} MB unpacked, zip {os.path.getsize(z) / 1e6:.0f} MB')
 
