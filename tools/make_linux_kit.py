@@ -33,10 +33,10 @@ DL = {   # name: (url, sha256)
               '0830252db77884957a1a4b87b05a1e2d9b5f658b8367f82999a941884cbe0238'),
     'vulkansdk': ('https://sdk.lunarg.com/sdk/download/1.3.296.0/linux/vulkansdk-linux-x86_64-1.3.296.0.tar.xz',
                   '79b0a1593dadc46180526250836f3e53688a9a5fb42a0e5859eb72316dc4d53e'),
-    'sdl2': ('http://archive.ubuntu.com/ubuntu/pool/main/libs/libsdl2/libsdl2-2.0-0_2.0.20+dfsg-2ubuntu1.22.04.1_amd64.deb',
-             'ac3cea9ea66df71445541b2cfd5e07f554ba0f83e3ce4a9dacc311c358100c47'),
-    'sdl2-dev': ('http://archive.ubuntu.com/ubuntu/pool/universe/libs/libsdl2/libsdl2-dev_2.0.20+dfsg-2ubuntu1.22.04.1_amd64.deb',
-                 '9bc7b72116bda5a668c127aa48ebbf3e350bfabeb1b245680da3d7157be9d531'),
+    'sdl2': ('http://archive.ubuntu.com/ubuntu/pool/main/libs/libsdl2/libsdl2-2.0-0_2.0.20+dfsg-2ubuntu1.22.04.2_amd64.deb',
+             'cc6c0da412cb3f7935627ebd2a6384601e85850a7651c07c9aae1c2825255686'),
+    'sdl2-dev': ('http://archive.ubuntu.com/ubuntu/pool/universe/libs/libsdl2/libsdl2-dev_2.0.20+dfsg-2ubuntu1.22.04.2_amd64.deb',
+                 '7497d289cf29565f62c92e82ed9db06c4439afb0645fac31a4183b754c852831'),
     'runtime': (GH + 'AppImage/type2-runtime/releases/download/20251108/runtime-x86_64',
                 '2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d'),
 }
@@ -88,7 +88,7 @@ The project itself (usr/source) is GPL-3.0-or-later (usr/source/LICENSE). The bu
 - Ninja 1.13.1 (usr/bin/ninja): Apache-2.0 https://github.com/ninja-build/ninja
 - From the LunarG Vulkan SDK 1.3.296.0: glslc and libshaderc_shared (shaderc, Apache-2.0), the Vulkan loader (Apache-2.0)
   and Vulkan headers (Apache-2.0 OR MIT) https://vulkan.lunarg.com
-- SDL 2.0.20 headers and library, Ubuntu 22.04 package 2.0.20+dfsg-2ubuntu1.22.04.1: zlib licence https://libsdl.org
+- SDL 2.0.20 headers and library, Ubuntu 22.04 package 2.0.20+dfsg-2ubuntu1.22.04.2: zlib licence https://libsdl.org
 - AppImage type2-runtime 20251108: MIT https://github.com/AppImage/type2-runtime
 '''
 
